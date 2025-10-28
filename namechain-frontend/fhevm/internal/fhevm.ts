@@ -10,7 +10,6 @@ async function loadRelayerSDKViaCDN() {
     const loaderMod = await import("./RelayerSDKLoader");
     const loader = new loaderMod.RelayerSDKLoader();
     await loader.load();
-    // @ts-expect-error
     return (window as any).relayerSDK as any;
   } catch (e) {
     return undefined;

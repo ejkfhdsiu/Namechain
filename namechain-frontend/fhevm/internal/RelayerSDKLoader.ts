@@ -31,16 +31,14 @@ export class RelayerSDKLoader {
   public load(): Promise<void> {
     if (typeof window === "undefined") return Promise.reject(new Error("browser only"));
     if ("relayerSDK" in window) {
-      // @ts-expect-error
-      if (!isFhevmRelayerSDKType(window.relayerSDK)) throw new Error("invalid relayerSDK");
+      if (!isFhevmRelayerSDKType((window as any).relayerSDK)) throw new Error("invalid relayerSDK");
       return Promise.resolve();
     }
 
     return new Promise((resolve, reject) => {
       const existingScript = document.querySelector(`script[src="${SDK_CDN_URL}"]`);
       if (existingScript) {
-        // @ts-expect-error
-        if (!isFhevmRelayerSDKType(window.relayerSDK)) return reject(new Error("invalid relayerSDK"));
+        if (!isFhevmRelayerSDKType((window as any).relayerSDK)) return reject(new Error("invalid relayerSDK"));
         resolve();
         return;
       }
@@ -50,8 +48,7 @@ export class RelayerSDKLoader {
       // Ensure CORP so COEP=require-corp can load it
       (script as any).crossOrigin = "anonymous";
       script.onload = () => {
-        // @ts-expect-error
-        if (!isFhevmRelayerSDKType(window.relayerSDK)) return reject(new Error("invalid relayerSDK"));
+        if (!isFhevmRelayerSDKType((window as any).relayerSDK)) return reject(new Error("invalid relayerSDK"));
         resolve();
       };
       script.onerror = () => reject(new Error("failed to load relayer sdk"));

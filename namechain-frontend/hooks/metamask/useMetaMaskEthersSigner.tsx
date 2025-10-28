@@ -14,7 +14,7 @@ export interface UseMetaMaskEthersSignerState {
   sameChain: RefObject<(chainId: number | undefined) => boolean>;
   sameSigner: RefObject<(ethersSigner: ethers.JsonRpcSigner | undefined) => boolean>;
   ethersBrowserProvider: ethers.BrowserProvider | undefined;
-  ethersReadonlyProvider: ethers.ContractRunner | undefined;
+  ethersReadonlyProvider: ethers.AbstractProvider | undefined;
   ethersSigner: ethers.JsonRpcSigner | undefined;
   initialMockChains: Readonly<Record<number, string>> | undefined;
 }
@@ -24,7 +24,7 @@ function useMetaMaskEthersSignerInternal(parameters: { initialMockChains?: Reado
   const { provider, chainId, accounts, isConnected, connect, error } = useMetaMask();
   const [ethersSigner, setEthersSigner] = useState<ethers.JsonRpcSigner | undefined>(undefined);
   const [ethersBrowserProvider, setEthersBrowserProvider] = useState<ethers.BrowserProvider | undefined>(undefined);
-  const [ethersReadonlyProvider, setEthersReadonlyProvider] = useState<ethers.ContractRunner | undefined>(undefined);
+  const [ethersReadonlyProvider, setEthersReadonlyProvider] = useState<ethers.AbstractProvider | undefined>(undefined);
 
   const chainIdRef = useRef<number | undefined>(chainId);
   const ethersSignerRef = useRef<ethers.JsonRpcSigner | undefined>(undefined);
@@ -44,7 +44,7 @@ function useMetaMaskEthersSignerInternal(parameters: { initialMockChains?: Reado
     }
 
     const bp = new ethers.BrowserProvider(provider);
-    let ro: ethers.ContractRunner = bp;
+    let ro: ethers.AbstractProvider = bp;
     const rpcUrl: string | undefined = initialMockChains?.[chainId];
     if (rpcUrl) {
       ro = new ethers.JsonRpcProvider(rpcUrl);

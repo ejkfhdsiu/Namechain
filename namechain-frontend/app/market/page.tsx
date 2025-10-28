@@ -42,36 +42,37 @@ export default function MarketPage() {
         const latest = await ethersReadonlyProvider.getBlockNumber();
 
         // Load events
-        const [regs, lists, unlists] = await Promise.all([
+        const [regs, lists, unlists] = (await Promise.all([
           c.queryFilter(c.filters.NameRegistered(), 0n, latest),
           c.queryFilter(c.filters.NameListed(), 0n, latest),
           c.queryFilter(c.filters.NameUnlisted(), 0n, latest),
-        ]);
+        ])) as any[];
 
         // Map nameHash -> { name, suffixId }
         const nameByHash = new Map<string, { name: string; suffixId: number }>();
-        for (const ev of regs) {
-          const nh = (ev.args as any)[0] as string; // nameHash
-          const name = (ev.args as any)[1] as string; // name
-          const suffixId = Number((ev.args as any)[2]); // uint16
+        for (const ev of regs as any[]) {
+          const args = (ev as any).args || [];
+          const nh = args[0] as string; // nameHash
+          const name = args[1] as string; // name
+          const suffixId = Number(args[2]); // uint16
           if (!nameByHash.has(nh)) nameByHash.set(nh, { name, suffixId });
         }
 
         // Merge lists/unlists into a time-ordered stream
         type E = { hash: string; listed: boolean; price?: bigint; bn: bigint; li: number };
         const stream: E[] = [];
-        for (const ev of lists) {
+        for (const ev of lists as any[]) {
           stream.push({
-            hash: (ev.args as any)[0] as string,
+            hash: ((ev as any).args || [])[0] as string,
             listed: true,
-            price: (ev.args as any)[1] as bigint,
+            price: ((ev as any).args || [])[1] as bigint,
             bn: BigInt(ev.blockNumber ?? 0),
             li: ev.logIndex ?? 0,
           });
         }
-        for (const ev of unlists) {
+        for (const ev of unlists as any[]) {
           stream.push({
-            hash: (ev.args as any)[0] as string,
+            hash: ((ev as any).args || [])[0] as string,
             listed: false,
             bn: BigInt(ev.blockNumber ?? 0),
             li: ev.logIndex ?? 0,
